@@ -18,6 +18,10 @@ import androidx.core.content.FileProvider
 import ch.rosenweg4303.cloud.AnmeldenActivity
 import ch.rosenweg4303.cloud.Eintrag
 import ch.rosenweg4303.cloud.KontoSpeicher
+import ch.rosenweg4303.cloud.NextcloudZugang
+import ch.rosenweg4303.cloud.Rand
+import ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm
+import ch.rosenweg4303.cloud.RosenwegAnmeldung
 import ch.rosenweg4303.cloud.WebDav
 import org.fossify.documents.activities.DocumentOpenActivity
 import org.fossify.documents.models.DocumentKind
@@ -60,13 +64,16 @@ class NextcloudDokumenteActivity : Activity() {
         titel = TextView(this).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f); setPadding(rand, rand, rand, dp(8)) }
         meldung = TextView(this).apply { setPadding(rand, dp(8), rand, dp(8)) }
         liste = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        setContentView(LinearLayout(this).apply {
+        val wurzel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            fitsSystemWindows = true
             addView(titel)
             addView(meldung)
             addView(ScrollView(context).apply { addView(liste) }, LinearLayout.LayoutParams(-1, 0, 1f))
-        })
+        }
+        // Edge-to-edge (targetSdk 36): Status- und Navigationsleiste freihalten (commons Rand)
+        Rand.anwenden(wurzel)
+        setContentView(wurzel)
+        Rand.leistenSymbole(this)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -78,7 +85,22 @@ class NextcloudDokumenteActivity : Activity() {
         super.onResume()
         val konto = KontoSpeicher(this).laden()
         dav = konto?.let { WebDav(it, APP) }
-        if (konto == null) nichtAngemeldet() else laden()
+        if (konto != null) {
+            laden()
+        } else if (!RosenwegAnmeldung.geraetDa(this) && RosenwegAnmeldung.angemeldet(this)) {
+            // eigenes Handy, in der App angemeldet: Zugang holen statt nochmals anmelden
+            titel.text = "Rosenweg-Nextcloud"
+            meldung.text = "Verbinde mit der Rosenweg-Nextcloud …"
+            liste.removeAllViews()
+            NextcloudZugang.nachholenFallsNoetig(this) { fehler ->
+                if (isFinishing || isDestroyed) return@nachholenFallsNoetig
+                val k = KontoSpeicher(this).laden()
+                dav = k?.let { WebDav(it, APP) }
+                if (k != null) laden() else nichtAngemeldet(fehler)
+            }
+        } else {
+            nichtAngemeldet()
+        }
     }
 
     override fun onDestroy() {
@@ -101,16 +123,28 @@ class NextcloudDokumenteActivity : Activity() {
         return true
     }
 
-    private fun nichtAngemeldet() {
+    /** [fehler]: Zugang konnte nicht geholt werden (Text fuer die Person) - dann "Nochmal versuchen". */
+    private fun nichtAngemeldet(fehler: String? = null) {
         titel.text = "Rosenweg-Nextcloud"
-        meldung.text = "Nicht angemeldet. Melde dich an (Rosenweg-Karte oder Rosenweg-Konto), dann siehst du hier deine Dokumente."
+        meldung.text = if (fehler != null) "Die Verbindung zur Rosenweg-Nextcloud hat nicht geklappt: $fehler"
+            else "Nicht angemeldet. Melde dich an (Rosenweg-Karte oder Rosenweg-Konto), " +
+                "dann siehst du hier deine Dokumente."
         liste.removeAllViews()
         liste.addView(Button(this).apply {
-            text = "Anmelden"
+            text = if (fehler != null) "Nochmal versuchen" else "Anmelden"
             isAllCaps = false
             setOnClickListener {
-                startActivity(Intent(this@NextcloudDokumenteActivity, AnmeldenActivity::class.java)
-                    .putExtra(AnmeldenActivity.EXTRA_BESCHREIBUNG, BESCHREIBUNG))
+                val a = this@NextcloudDokumenteActivity
+                when {
+                    // geteiltes Telefon: Nextcloud-Seite (Zugang kommt von Rosenweg Geraet)
+                    RosenwegAnmeldung.geraetDa(a) -> startActivity(Intent(a, AnmeldenActivity::class.java)
+                        .putExtra(AnmeldenActivity.EXTRA_BESCHREIBUNG, BESCHREIBUNG))
+                    // eigenes Handy: gemeinsamer Anmeldeschirm, der holt den Zugang gleich mit
+                    RosenwegAnmeldung.anmeldungNoetig(a) -> startActivity(Intent(a, RosenwegAnmeldeSchirm::class.java)
+                        .putExtra(RosenwegAnmeldeSchirm.EXTRA_NEXTCLOUD, true)
+                        .putExtra(RosenwegAnmeldeSchirm.EXTRA_ZURUECK_SCHLIESST_APP, false))
+                    else -> recreate()
+                }
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16), dp(8), dp(16), 0) })
     }
