@@ -101,4 +101,19 @@
     <string name="sort_size_descending">Tamanho (Decrescente)</string>
     <string name="unsupported_text_encoding">Somente leitura porque esta codificação de texto não é suportada.</string>
     <string name="next_match">Próxima correspondência</string>
+    <string name="save_a_copy">Salvar uma cópia</string>
+    <string name="edit_a_copy">Editar uma cópia</string>
+    <string name="reopen_to_edit">Reabrir para editar</string>
+    <string name="reopen_to_edit_hint">Selecione este arquivo novamente para solicitar permissão para salvar mudanças nele.</string>
+    <string name="copy_opened">Copiar salvos e abertos</string>
+    <string name="pdf_page_navigation">Página %1$d de %2$d. Ir à página.</string>
+    <string name="go_to_page">Ir à página</string>
+    <string name="pdf_page_range">Página (1–%1$d)</string>
+    <string name="pdf_dark_pages">Páginas escuras</string>
+    <string name="pdf_page_indicator">Indicador de página flutuante</string>
+    <string name="pdf_contents">Conteúdos</string>
+    <string name="pdf_no_text">Este PDF não possui texto pesquisável.</string>
+    <string name="pdf_search_failed">Não pode completar a pesquisa.</string>
+    <string name="pdf_reading">Leitura de PDF</string>
+    <string name="pdf_horizontal_paging">Rolar PDFs horizontalmente</string>
 </resources>
