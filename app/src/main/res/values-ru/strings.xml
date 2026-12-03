@@ -111,4 +111,13 @@
         <item quantity="many">%1$d выбрано</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
+    <string name="no_favorites_empty_hint">Добавляйте документы в избранное, чтобы они всегда были под рукой.</string>
+    <string name="no_favorites_found">В избранном пусто</string>
+    <string name="no_folders_found">Не найдено папок</string>
+    <string name="no_results_found">Не найдено результатов</string>
+    <string name="document_text_stats">%1$s, %2$s</string>
+    <string name="open_folder_empty_hint">Откройте папку для просмотра поддерживаемых документов.</string>
+    <string name="open_document_empty_hint">Откройте документ или папку, чтобы начать.</string>
+    <string name="next_page">Следующая страница</string>
+    <string name="page_count_value">%1$d / %2$d</string>
 </resources>
