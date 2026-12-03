@@ -1,3 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_launcher_name">Документы</string>
+    <string name="adjust_search_or_filters">Попробовать другой поиск или фильтр.</string>
+    <string name="all_documents">Все документы</string>
+    <string name="clear_recent_documents">Очистить недавние</string>
+    <string name="clear_search">Очистить поиск</string>
+    <string name="clear_selection">Очистить выбор</string>
+    <string name="could_not_open_document">Не удалось открыть этот документ.</string>
+    <string name="could_not_open_folder">Проверьте, что эта папка доступна, а затем попробуйте еще раз.</string>
+    <string name="could_not_save_document">Не удалось сохранить этот документ.</string>
+    <string name="document">Документ</string>
+    <string name="document_too_large">Этот документ слишком большой, чтобы открыть его в виде текста.</string>
+    <string name="document_too_large_to_view">Этот документ слишком большой для отображения.</string>
+    <string name="document_no_longer_available">Этот документ больше не имеется. Откройте его снова, чтобы восстановить доступ.</string>
+    <string name="documents">Документы</string>
+    <string name="downloads">Загрузки</string>
+    <string name="edit_as_text">Изменить как текст</string>
+    <string name="empty_document">Пустой документ</string>
+    <string name="filter_markdown">Отметить</string>
+    <string name="copy_opened">Копия сохранена и открыта</string>
+    <string name="go_to_page">Перейти на страницу</string>
+    <string name="pdf_page_range">Страница (1– %1$d</string>
+    <string name="pdf_dark_pages">Темные страницы</string>
+    <string name="pdf_page_indicator">Индикатор страницы</string>
+    <string name="pdf_contents">Содержание</string>
+    <string name="pdf_no_text">Этот PDF не имеет доступного для поиска текста.</string>
+    <string name="pdf_search_failed">Не удалось завершить поиск.</string>
+    <string name="pdf_horizontal_paging">Прокрутить PDF-файлы горизонтально</string>
+    <string name="folders">Папки</string>
+    <string name="open_file">Открыть файл</string>
+    <string name="filter_pdf">PDF</string>
+    <string name="filter_docx">DOCX</string>
+    <string name="filter_csv">CSV</string>
+    <string name="filter_html">HTML</string>
+    <string name="folder_unavailable">Папка недоступна</string>
+    <string name="format_bold">Полужирный</string>
+    <string name="format_bullet_list">Маркированный список</string>
+    <string name="format_code">Код</string>
+    <string name="format_heading">Заголовок</string>
+    <string name="format_italic">Курсив</string>
+    <string name="format_numbered_list">Нумерованный список</string>
+    <string name="format_quote">Цитата</string>
+    <plurals name="folder_item_count">
+        <item quantity="one">%1$d объект</item>
+        <item quantity="few">%1$d объекта</item>
+        <item quantity="many">%1$d объектов</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="find_in_document">Найти в документе</string>
+    <string name="import_document">Импорт</string>
+    <string name="last_opened_value">Открыт %1$s</string>
+    <string name="no_documents_found">Не найдено никаких документов</string>
 </resources>
