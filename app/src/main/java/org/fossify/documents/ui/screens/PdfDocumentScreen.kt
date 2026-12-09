@@ -35,8 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.infomaniak.lib.pdfview.PDFView
 import com.shockwave.pdfium.PdfPasswordException
@@ -65,7 +65,7 @@ internal fun PdfDocumentScreen(
     onNightModeChange: (Boolean) -> Unit,
     onSettings: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val couldNotOpenDocument = stringResource(R.string.could_not_open_document)
     val density = LocalDensity.current
     var topBarHeight by remember { mutableStateOf(0.dp) }
     var navigationHeight by remember { mutableStateOf(0.dp) }
@@ -166,7 +166,7 @@ internal fun PdfDocumentScreen(
                         invalidPassword = password != null
                         passwordRequested = true
                     } else {
-                        error = context.getString(R.string.could_not_open_document)
+                        error = couldNotOpenDocument
                     }
                 },
             )
