@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Tente uma pesquisa ou filtro diferente.</string>
     <string name="all_documents">Todos os documentos</string>
     <string name="clear_recent_documents">Limpar recentes</string>
-    <string name="clear_search">Limpar pesquisa</string>
     <string name="clear_selection">Limpar seleção</string>
     <string name="could_not_open_document">Não foi possível abrir este documento.</string>
     <string name="documents">Documentos</string>
@@ -47,7 +46,6 @@
     <string name="some_documents_no_longer_available">Alguns documentos selecionados não estão mais disponíveis.</string>
     <string name="saved">Salvo</string>
     <string name="search_text_in_document">Pesquisar texto no documento</string>
-    <string name="search_documents">Pesquisar documentos</string>
     <string name="show_file_locations">Mostrar locais dos arquivos</string>
     <string name="sort_name_ascending">Nome (A-Z)</string>
     <string name="sort_name_descending">Nome (Z-A)</string>

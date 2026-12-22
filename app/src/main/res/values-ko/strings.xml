@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">다른 검색어 또는 필터를 적용해 보십시오.</string>
     <string name="all_documents">모든 문서</string>
     <string name="clear_recent_documents">최근 문서 지우기</string>
-    <string name="clear_search">검색어 지우기</string>
     <string name="clear_selection">선택 해제</string>
     <string name="could_not_open_document">이 문서를 열 수 없습니다.</string>
     <string name="could_not_open_folder">이 폴더에 접근할 수 있는지 확인한 후 다시 시도해 보십시오.</string>
@@ -73,7 +72,6 @@
     <string name="saved">저장됨</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">문서 내 텍스트 검색</string>
-    <string name="search_documents">문서 검색</string>
     <plurals name="selected_count">
         <item quantity="other">%1$d개 선택됨</item>
     </plurals>

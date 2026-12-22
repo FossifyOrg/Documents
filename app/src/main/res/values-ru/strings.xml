@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Попробовать другой поиск или фильтр.</string>
     <string name="all_documents">Все документы</string>
     <string name="clear_recent_documents">Очистить недавние</string>
-    <string name="clear_search">Очистить поиск</string>
     <string name="clear_selection">Очистить выбор</string>
     <string name="could_not_open_document">Не удалось открыть этот документ.</string>
     <string name="could_not_open_folder">Проверьте, что эта папка доступна, а затем попробуйте ещё раз.</string>
@@ -104,7 +103,6 @@
     <string name="saved">Сохранено</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Поиск текста в документе</string>
-    <string name="search_documents">Поиск документов</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d выбран</item>
         <item quantity="few">%1$d выбраны</item>

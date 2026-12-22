@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Farklı bir arama veya filtre deneyin.</string>
     <string name="all_documents">Tüm belgeler</string>
     <string name="clear_recent_documents">En sonkileri temizle</string>
-    <string name="clear_search">Aramayı temizle</string>
     <string name="clear_selection">Seçimi temizle</string>
     <string name="could_not_open_document">Bu belge açılamadı.</string>
     <string name="could_not_open_folder">Bu klasörün mevcutluğunu kontrol edin ve tekrar deneyin.</string>
@@ -75,7 +74,6 @@
     <string name="saved">Kaydedildi</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Belgede metin ara</string>
-    <string name="search_documents">Belgeleri ara</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d seçildi</item>
         <item quantity="other">%1$d seçildi</item>

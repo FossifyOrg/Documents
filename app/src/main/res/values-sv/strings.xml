@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Prova en annan sökning eller ett annat filter.</string>
     <string name="all_documents">Alla dokument</string>
     <string name="clear_recent_documents">Rensa senaste</string>
-    <string name="clear_search">Rensa sökning</string>
     <string name="clear_selection">Rensa markering</string>
     <string name="could_not_open_document">Det gick inte att öppna det här dokumentet.</string>
     <string name="could_not_open_folder">Kontrollera att mappen är tillgänglig och försök igen.</string>
@@ -76,7 +75,6 @@
     <string name="saved">Sparat</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Sök efter text i dokumentet</string>
-    <string name="search_documents">Sök efter dokument</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d har valts</item>
         <item quantity="other">%1$d har valts</item>

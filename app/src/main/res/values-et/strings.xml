@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Proovi teistsugust otsingut või filtrit.</string>
     <string name="all_documents">Kõik dokumendid</string>
     <string name="clear_recent_documents">Kustuta hiljutised</string>
-    <string name="clear_search">Tühjenda otsing</string>
     <string name="clear_selection">Eemalda valik</string>
     <string name="could_not_open_document">Selle dokumendi avamine polnud võimalik.</string>
     <string name="documents">Dokumendid</string>
@@ -76,7 +75,6 @@
     <string name="saved">Salvestatud</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Otsi dokumendist teksti</string>
-    <string name="search_documents">Otsi dokumente</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d on valitud</item>
         <item quantity="other">%1$d on valitud</item>

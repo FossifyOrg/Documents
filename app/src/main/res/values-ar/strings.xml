@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">جرّب بحثًا أو تصفيةً مختلفة.</string>
     <string name="all_documents">كل المستندات</string>
     <string name="clear_recent_documents">امحُ المستندات الأخيرة</string>
-    <string name="clear_search">امحُ البحث</string>
     <string name="clear_selection">امحُ التحديد</string>
     <string name="could_not_open_document">تعذّر فتح هذا المستند.</string>
     <string name="could_not_open_folder">تحقّق من توفّر هذا المجلد، ثم حاول مرة أخرى.</string>
@@ -88,7 +87,6 @@
     <string name="saved">حُفظ</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">ابحث عن نص في المستند</string>
-    <string name="search_documents">ابحث في المستندات</string>
     <plurals name="selected_count">
         <item quantity="zero">حُدّد %1$d</item>
         <item quantity="one">حُدّد واحد</item>
