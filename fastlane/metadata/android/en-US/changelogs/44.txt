@@ -1,0 +1,18 @@
+Added:
+
+• Ability to select and copy Markdown preview text
+
+Changed:
+
+• Documents is now out of beta
+• Improved right-to-left layout 
+• Updated translations
+
+Fixed:
+
+• Fixed PDF zoom limit 
+• Fixed zoomed view reset when switching page using buttons 
+• Fixed Markdown scroll reset when switching modes 
+• Fixed confusing UI/UX for read-only Markdown files 
+• Fixed Navigation bar hiding content 
+
