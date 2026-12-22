@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Ability to select and copy Markdown preview text
+
+### Changed
+- Documents is now out of beta
+- Improved right-to-left layout ([#142])
+
+### Fixed
+- Fixed PDF zoom limit ([#134])
+- Fixed zoomed view reset when switching page using buttons ([#130])
+- Fixed Markdown scroll reset when switching modes ([#149])
+- Fixed confusing UI/UX for read-only Markdown files ([#96])
+- Fixed Navigation bar hiding content ([#156])
 
 ## [1.2.2] - 2026-11-20
 ### Changed
@@ -60,7 +73,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#77]: https://github.com/FossifyOrg/Documents/issues/77
 [#79]: https://github.com/FossifyOrg/Documents/issues/79
 [#87]: https://github.com/FossifyOrg/Documents/issues/87
+[#96]: https://github.com/FossifyOrg/Documents/issues/96
 [#98]: https://github.com/FossifyOrg/Documents/issues/98
+[#130]: https://github.com/FossifyOrg/Documents/issues/130
+[#134]: https://github.com/FossifyOrg/Documents/issues/134
+[#142]: https://github.com/FossifyOrg/Documents/issues/142
+[#149]: https://github.com/FossifyOrg/Documents/issues/149
+[#156]: https://github.com/FossifyOrg/Documents/issues/156
 
 [Unreleased]: https://github.com/FossifyOrg/Documents/compare/1.2.2...HEAD
 [1.2.2]: https://github.com/FossifyOrg/Documents/compare/1.2.1...1.2.2

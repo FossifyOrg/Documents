@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Try a different search or filter.</string>
     <string name="all_documents">All documents</string>
     <string name="clear_recent_documents">Clear recents</string>
-    <string name="clear_search">Clear search</string>
     <string name="clear_selection">Clear selection</string>
     <string name="could_not_open_document">Could not open this document.</string>
     <string name="could_not_open_folder">Check that this folder is available, then try again.</string>
@@ -76,7 +75,6 @@
     <string name="saved">Saved</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Search text in document</string>
-    <string name="search_documents">Search documents</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>

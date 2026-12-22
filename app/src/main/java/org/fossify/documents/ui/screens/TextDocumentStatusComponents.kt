@@ -43,10 +43,12 @@ internal fun EditorStatusBar(
                 modifier = Modifier.padding(end = 12.dp),
                 style = SimpleTheme.typography.bodyMedium,
             )
-            Text(
-                text = uiState.statusLabel(),
-                style = SimpleTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
+            uiState.statusLabel()?.let { label ->
+                Text(
+                    text = label,
+                    style = SimpleTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
         }
     }
 }

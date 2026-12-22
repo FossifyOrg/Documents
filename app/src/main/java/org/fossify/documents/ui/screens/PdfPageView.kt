@@ -92,9 +92,6 @@ internal fun PdfPageView(
                     maxPageHeight = maxHorizontalPageHeight()
                 }
                 setBackgroundColor(backgroundColor)
-                minZoom = 1f
-                midZoom = PDF_MID_ZOOM
-                maxZoom = PDF_MAX_ZOOM
                 useBestQuality(true)
 
                 fromUri(uri)
@@ -112,6 +109,7 @@ internal fun PdfPageView(
                     .onSelectionChange(onSelectionChange)
                     .onSelectionAction { text ->
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        @Suppress("UsePropertyAccessSyntax")
                         clipboard.setPrimaryClip(ClipData.newPlainText(title, text))
                         clearTextSelection()
                     }
@@ -170,6 +168,14 @@ private fun PDFView.maxHorizontalPageHeight(): Float {
 private class ResizablePdfView(context: Context) : PDFView(context, null) {
     private var lastSize = IntSize.Zero
 
+    override fun zoomWithAnimation(centerX: Float, centerY: Float, scale: Float) {
+        when {
+            scale != maxZoom -> super.zoomWithAnimation(centerX, centerY, scale)
+            zoom < PDF_DOUBLE_TAP_ZOOM -> super.zoomWithAnimation(centerX, centerY, PDF_DOUBLE_TAP_ZOOM)
+            else -> resetZoomWithAnimation()
+        }
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         // PDFView divides by its previous page size when restoring the scroll position.
         if (w == 0 || h == 0) {
@@ -214,11 +220,12 @@ private fun PDFView.Configurator.readingMode(horizontalPaging: Boolean): PDFView
         .pageSnap(horizontalPaging)
         .pageFling(horizontalPaging)
         .pageSeparatorSpacing(PDF_PAGE_SPACING_DP)
-        .apply { if (horizontalPaging) zoom(1f, PDF_MID_ZOOM, PDF_MAX_ZOOM) }
+        .zoom(if (horizontalPaging) 1f else PDFView.DEFAULT_MIN_SCALE, PDF_MID_ZOOM, PDF_MAX_ZOOM)
 }
 
 private const val PDF_MID_ZOOM = 1.75f
-private const val PDF_MAX_ZOOM = 5f
+private const val PDF_DOUBLE_TAP_ZOOM = 5f
+private const val PDF_MAX_ZOOM = 100f
 private const val PDF_PAGE_SPACING_DP = 8
 
 private fun PDFView.showSearchMatch(match: PdfTextMatch) {
@@ -238,10 +245,8 @@ private fun PDFView.showSearchMatch(match: PdfTextMatch) {
         matchY = (startSpacing + pageTop + bounds.centerY() * size.height) * zoom
         matchX = ((width - size.width) / 2f + bounds.centerX() * size.width) * zoom
     } else {
-        val pageLeft = match.page * (width + pageSeparatorSpacing) + (width - size.width) / 2f
-        val maxPageHeight = (0 until pageCount).maxOf { getPageSize(it).height }
-        matchX = (pageLeft + bounds.centerX() * size.width) * zoom
-        matchY = ((maxPageHeight - size.height) / 2f + bounds.centerY() * size.height) * zoom
+        matchX = (horizontalPageLeft(match.page) + bounds.centerX() * size.width) * zoom
+        matchY = ((maxHorizontalPageHeight() - size.height) / 2f + bounds.centerY() * size.height) * zoom
     }
     moveTo(width / 2f - matchX, height / 2f - matchY)
     loadPages()
@@ -251,6 +256,40 @@ internal fun PDFView.goToPage(page: Int, withAnimation: Boolean = false) {
     stopFling()
     jumpTo(page, withAnimation && isSwipeVertical)
     if (!isSwipeVertical) performPageSnap()
+}
+
+private fun PDFView.horizontalPageLeft(page: Int): Float =
+    page * (width + pageSeparatorSpacing) + (width - getPageSize(page).width) / 2f
+
+internal fun PDFView.turnPage(page: Int) {
+    if (width == 0 || height == 0 || page == currentPage) return
+    if (isSwipeVertical || zoom <= minZoom) {
+        goToPage(page, withAnimation = true)
+        return
+    }
+
+    val previousSize = getPageSize(currentPage)
+    val nextSize = getPageSize(page)
+    val centerX = (width / 2f - currentXOffset) / zoom - horizontalPageLeft(currentPage)
+    val nextX = pageCenter(centerX / previousSize.width, nextSize.width, width / zoom)
+    val x = width / 2f - (horizontalPageLeft(page) + nextX) * zoom
+    val y = if (previousSize.height == nextSize.height) {
+        currentYOffset
+    } else {
+        val maxHeight = maxHorizontalPageHeight()
+        val centerY = (height / 2f - currentYOffset) / zoom - (maxHeight - previousSize.height) / 2f
+        val nextY = pageCenter(centerY / previousSize.height, nextSize.height, height / zoom)
+        height / 2f - ((maxHeight - nextSize.height) / 2f + nextY) * zoom
+    }
+    stopFling()
+    jumpTo(page)
+    moveTo(x, y)
+    loadPages()
+}
+
+private fun pageCenter(fraction: Float, pageSize: Float, viewportSize: Float): Float {
+    val inset = viewportSize.coerceAtMost(pageSize) / 2f
+    return (fraction * pageSize).coerceIn(inset, pageSize - inset)
 }
 
 private fun PDFView.handleReadingLink(event: LinkTapEvent) {

@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
@@ -87,20 +86,13 @@ internal fun DocumentsFocusedTopBar(
             }
         },
         actions = {
-            IconButton(
-                onClick = {
-                    if (showSearchField) {
-                        actions.onQueryChange("")
-                        onSearchActiveChange(false)
-                    } else {
-                        onSearchActiveChange(true)
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = if (showSearchField) Icons.Filled.Close else Icons.Filled.Search,
-                    contentDescription = stringResource(id = R.string.search_documents),
-                )
+            if (!showSearchField) {
+                IconButton(onClick = { onSearchActiveChange(true) }) {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(id = org.fossify.commons.R.string.search),
+                    )
+                }
             }
             DocumentsOverflowMenu(
                 hasDocuments = uiState.hasRecentDocuments,
@@ -138,7 +130,7 @@ private fun FocusedSearchField(
         decorationBox = { innerTextField ->
             if (query.isBlank()) {
                 Text(
-                    text = stringResource(id = R.string.search_documents),
+                    text = stringResource(id = org.fossify.commons.R.string.search),
                     color = SimpleTheme.colorScheme.onSurface.copy(alpha = 0.56f),
                     style = SimpleTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
