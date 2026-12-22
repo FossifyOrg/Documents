@@ -5,7 +5,6 @@
     <string name="adjust_search_or_filters">Poskusite z drugim iskanjem ali filtrom.</string>
     <string name="all_documents">Vsi dokumenti</string>
     <string name="clear_recent_documents">Počisti nedavno</string>
-    <string name="clear_search">Počisti iskanje</string>
     <string name="clear_selection">Počisti izbrano</string>
     <string name="could_not_open_document">Ni mogoče odpreti dokumenta.</string>
     <string name="could_not_open_folder">Preverite, ali je ta mapa na voljo, in poskusite znova.</string>
@@ -82,7 +81,6 @@
     <string name="saved">Shranjeno</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Iskanje besedila v dokumentu</string>
-    <string name="search_documents">Iskanje dokumentov</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d izbran</item>
         <item quantity="two">%1$d izbrana</item>

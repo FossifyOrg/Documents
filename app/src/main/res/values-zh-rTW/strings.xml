@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">請嘗試其他搜尋字詞或篩選條件。</string>
     <string name="all_documents">所有文件</string>
     <string name="clear_recent_documents">清除最近紀錄</string>
-    <string name="clear_search">清除搜尋</string>
     <string name="clear_selection">清除選取項目</string>
     <string name="could_not_open_document">無法開啟此文件。</string>
     <string name="could_not_open_folder">請確認此資料夾是否可用，然後再試一次。</string>
@@ -73,7 +72,6 @@
     <string name="saved">已儲存</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">在文件中搜尋文字</string>
-    <string name="search_documents">搜尋文件</string>
     <plurals name="selected_count">
         <item quantity="other">已選取 %1$d 項</item>
     </plurals>

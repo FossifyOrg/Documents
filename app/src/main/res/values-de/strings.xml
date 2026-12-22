@@ -31,7 +31,6 @@
     <string name="format_numbered_list">Nummerierte Liste</string>
     <string name="adjust_search_or_filters">Versuche es mit einer anderen Suche oder einem anderen Filter.</string>
     <string name="clear_recent_documents">Letzte Einträge löschen</string>
-    <string name="clear_search">Suche löschen</string>
     <string name="clear_selection">Auswahl löschen</string>
     <string name="could_not_open_document">Dieses Dokument konnte nicht geöffnet werden.</string>
     <string name="could_not_open_folder">Überprüfe, ob dieser Ordner verfügbar ist, und versuche es dann erneut.</string>
@@ -77,7 +76,6 @@
     <string name="some_documents_no_longer_available">Einige ausgewählte Dokumente sind nicht mehr verfügbar.</string>
     <string name="saved">Gespeichert</string>
     <string name="search_text_in_document">Text im Dokument suchen</string>
-    <string name="search_documents">Dokumente suchen</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d ausgewählt</item>
         <item quantity="other">%1$d ausgewählt</item>

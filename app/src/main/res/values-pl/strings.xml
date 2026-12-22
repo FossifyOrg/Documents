@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Spróbuj innego wyszukiwania lub filtra.</string>
     <string name="all_documents">Wszystkie dokumenty</string>
     <string name="clear_recent_documents">Wyczyść ostatnie</string>
-    <string name="clear_search">Wyczyść wyszukiwanie</string>
     <string name="clear_selection">Wyczyść wybór</string>
     <string name="could_not_open_document">Nie udało się otworzyć dokumentu.</string>
     <string name="could_not_open_folder">Sprawdź, czy ten folder jest dostępny, a potem spróbuj ponownie.</string>
@@ -82,7 +81,6 @@
     <string name="saved">Zapisano</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Szukaj tekstu w dokumencie</string>
-    <string name="search_documents">Szukaj dokumentów</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d wybrany</item>
         <item quantity="few">%1$d wybrane</item>

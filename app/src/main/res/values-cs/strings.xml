@@ -4,7 +4,6 @@
     <string name="adjust_search_or_filters">Vyzkoušejte jiný dotaz nebo filtr.</string>
     <string name="all_documents">Všechny dokumenty</string>
     <string name="clear_recent_documents">Vymazat nedávné</string>
-    <string name="clear_search">Vymazat vyhledávání</string>
     <string name="clear_selection">Vymazat výběr</string>
     <string name="could_not_open_document">Nepodařilo se otevřít tento dokument.</string>
     <string name="could_not_open_folder">Zkontrolujte, zda je tato složka dostupná, poté to zkuste znovu.</string>
@@ -82,7 +81,6 @@
     <string name="saved">Uloženo</string>
     <string name="search_match_count">%1$d / %2$d</string>
     <string name="search_text_in_document">Hledat text v dokumentu</string>
-    <string name="search_documents">Hledat dokumenty</string>
     <plurals name="selected_count">
         <item quantity="one">Vybrán %1$d</item>
         <item quantity="few">Vybrány %1$d</item>
