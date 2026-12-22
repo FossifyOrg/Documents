@@ -246,8 +246,8 @@ internal fun PdfNavigationControls(view: PDFView?, currentPage: Int, pageCount: 
         currentPage = currentPage,
         pageCount = pageCount,
         onGoToPage = onGoToPage,
-        onPreviousPage = { view?.goToPage((currentPage - 1).coerceAtLeast(0), true) },
-        onNextPage = { view?.goToPage((currentPage + 1).coerceAtMost(pageCount - 1), true) },
+        onPreviousPage = { view?.turnPage((currentPage - 1).coerceAtLeast(0)) },
+        onNextPage = { view?.turnPage((currentPage + 1).coerceAtMost(pageCount - 1)) },
         onZoomOut = { view?.let { it.zoomWithAnimation((it.zoom - 0.5f).coerceAtLeast(it.minZoom)) } },
         onZoomIn = { view?.let { it.zoomWithAnimation((it.zoom + 0.5f).coerceAtMost(it.maxZoom)) } },
     )

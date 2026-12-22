@@ -22,9 +22,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -61,6 +63,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -130,6 +133,7 @@ internal fun StructuredDocumentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(SimpleTheme.colorScheme.surface)
+                .navigationBarsPadding()
                 .imePadding(),
         ) {
             when {
@@ -382,11 +386,7 @@ private fun CsvTable(content: StructuredDocumentContent.Table) {
             columnWidths = columnWidths,
             header = true,
         )
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(totalWidth),
-        ) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
             itemsIndexed(body) { index, row ->
                 CsvRow(
                     values = row,
@@ -412,13 +412,14 @@ private fun CsvRow(
     }
     Row(
         modifier = Modifier
+            .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .background(background),
     ) {
         columnWidths.forEachIndexed { index, width ->
             Surface(
                 modifier = Modifier
-                    .width(width)
+                    .weight(width.value)
                     .fillMaxHeight()
                     .heightIn(min = 48.dp)
                     .border(
@@ -432,6 +433,7 @@ private fun CsvRow(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
                         color = SimpleTheme.colorScheme.onSurface,
                         style = SimpleTheme.typography.bodyMedium.copy(
+                            textDirection = TextDirection.Content,
                             fontWeight = if (header) FontWeight.SemiBold else FontWeight.Normal,
                         ),
                     )

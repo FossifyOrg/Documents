@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.text.TextDirectionHeuristicsCompat
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
 import org.commonmark.ext.task.list.items.TaskListItemMarker
 import org.commonmark.node.Code
@@ -141,4 +143,21 @@ internal fun Node.children(): List<Node> {
 
 internal fun Node.descendants(): List<Node> {
     return children().flatMap { child -> listOf(child) + child.descendants() }
+}
+
+internal fun Node.readingDirection(fallback: LayoutDirection): LayoutDirection {
+    val content = buildString {
+        for (node in descendants()) {
+            when (node) {
+                is MarkdownText -> append(node.literal)
+                is Code -> append(node.literal)
+            }
+        }
+    }
+    val heuristic = if (fallback == LayoutDirection.Rtl) {
+        TextDirectionHeuristicsCompat.FIRSTSTRONG_RTL
+    } else {
+        TextDirectionHeuristicsCompat.FIRSTSTRONG_LTR
+    }
+    return if (heuristic.isRtl(content, 0, content.length)) LayoutDirection.Rtl else LayoutDirection.Ltr
 }

@@ -31,12 +31,14 @@ internal fun documentsBackDestination(
                 folderPath = currentPath.dropLast(1),
             )
         }
+
         DocumentsHomeSection.FOLDER -> {
             DocumentsNavigationDestination(
                 section = folderOriginSection,
                 folderPath = emptyList(),
             )
         }
+
         else -> {
             DocumentsNavigationDestination(
                 section = DocumentsHomeSection.HOME,

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.MoreVert
@@ -89,7 +88,7 @@ internal fun DocumentSearchSurface(
             .padding(horizontal = 16.dp),
         placeholder = {
             Text(
-                text = stringResource(id = R.string.search_documents),
+                text = stringResource(id = org.fossify.commons.R.string.search),
                 style = SimpleTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -103,7 +102,6 @@ internal fun DocumentSearchSurface(
         },
         trailingIcon = {
             SearchBarActions(
-                query = query,
                 hasDocuments = hasDocuments,
                 selectedSort = selectedSort,
                 actions = actions,
@@ -121,20 +119,11 @@ internal fun DocumentSearchSurface(
 
 @Composable
 private fun SearchBarActions(
-    query: String,
     hasDocuments: Boolean,
     selectedSort: DocumentSort,
     actions: DocumentsMainActions,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (query.isNotBlank()) {
-            IconButton(onClick = { actions.onQueryChange("") }) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = stringResource(id = R.string.clear_search),
-                )
-            }
-        }
         HomeSortMenu(
             selectedSort = selectedSort,
             onSortSelect = actions.onSortSelected,

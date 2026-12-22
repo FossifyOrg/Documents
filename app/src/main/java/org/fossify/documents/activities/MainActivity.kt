@@ -256,10 +256,10 @@ class MainActivity : BaseComposeActivity() {
     private fun launchAbout() {
         val licenses =
             LICENSE_PDF_VIEWER or
-                LICENSE_MAMMOTH or
-                LICENSE_COMMONMARK or
-                LICENSE_JSOUP or
-                LICENSE_COMMONS_CSV
+                    LICENSE_MAMMOTH or
+                    LICENSE_COMMONMARK or
+                    LICENSE_JSOUP or
+                    LICENSE_COMMONS_CSV
         val faqItems = ArrayList<FAQItem>()
         if (resources.getBoolean(org.fossify.commons.R.bool.is_google_play_build)) {
             faqItems.add(

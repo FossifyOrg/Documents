@@ -44,10 +44,6 @@ internal object HtmlDocumentSanitizer {
     }
 
     private fun isAllowedLink(href: String): Boolean {
-        if (href.startsWith('#')) {
-            return true
-        }
-
-        return isAllowedExternalDocumentLink(href)
+        return href.startsWith('#') || isAllowedExternalDocumentLink(href)
     }
 }

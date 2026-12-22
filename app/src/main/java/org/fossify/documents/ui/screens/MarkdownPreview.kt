@@ -1,6 +1,7 @@
 package org.fossify.documents.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
@@ -25,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,13 +40,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.first
 import org.commonmark.Extension
 import org.commonmark.ext.autolink.AutolinkExtension
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
@@ -65,7 +74,6 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
 import org.fossify.commons.compose.theme.SimpleTheme
-import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 private val markdownExtensions: List<Extension> = listOf(
@@ -82,11 +90,11 @@ private val markdownParser: Parser = Parser.builder()
 @Composable
 internal fun MarkdownPreview(
     markdown: String,
+    scrollState: ScrollState,
     textZoom: Float,
     onTextZoomChange: (Float) -> Unit,
 ) {
     val document = remember(markdown) { markdownParser.parse(markdown) }
-    val scrollState = rememberScrollState()
     var pendingScrollPosition by remember { mutableStateOf<PendingScrollPosition?>(null) }
 
     LaunchedEffect(textZoom) {
@@ -97,7 +105,7 @@ internal fun MarkdownPreview(
         pendingScrollPosition = null
     }
 
-    Column(
+    SelectionContainer(
         modifier = Modifier
             .fillMaxSize()
             .documentTextZoomGesture(
@@ -119,8 +127,10 @@ internal fun MarkdownPreview(
             .verticalScroll(scrollState)
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        document.children().forEach { node ->
-            MarkdownBlock(node, textZoom)
+        Column {
+            document.children().forEach { node ->
+                MarkdownBlock(node, textZoom)
+            }
         }
     }
 }
@@ -135,7 +145,7 @@ private fun MarkdownBlock(
         is Paragraph -> MarkdownParagraph(node, textZoom)
         is BulletList -> MarkdownList(node, textZoom)
         is OrderedList -> MarkdownList(node, textZoom)
-        is BlockQuote -> MarkdownQuote(node, textZoom)
+        is BlockQuote -> MarkdownDirection(node) { MarkdownQuote(node, textZoom) }
         is FencedCodeBlock -> MarkdownCode(node.literal, textZoom)
         is IndentedCodeBlock -> MarkdownCode(node.literal, textZoom)
         is TableBlock -> MarkdownTable(node, textZoom)
@@ -160,9 +170,14 @@ private fun MarkdownHeading(
     }
     Text(
         text = node.inlineContent(),
-        style = style.documentTextZoomed(textZoom).copy(fontWeight = FontWeight.SemiBold),
+        style = style.documentTextZoomed(textZoom).copy(
+            fontWeight = FontWeight.SemiBold,
+            textDirection = TextDirection.Content,
+        ),
         color = SimpleTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 6.dp),
     )
 }
 
@@ -174,9 +189,13 @@ private fun MarkdownParagraph(
 ) {
     Text(
         text = node.inlineContent(),
-        style = SimpleTheme.typography.bodyLarge.copy(lineHeight = 24.sp).documentTextZoomed(textZoom),
+        style = SimpleTheme.typography.bodyLarge
+            .copy(lineHeight = 24.sp, textDirection = TextDirection.Content)
+            .documentTextZoomed(textZoom),
         color = SimpleTheme.colorScheme.onSurface,
-        modifier = if (inList) Modifier else Modifier.padding(vertical = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = if (inList) 0.dp else 4.dp),
     )
 }
 
@@ -187,7 +206,7 @@ private fun MarkdownList(
 ) {
     val start = (node as? OrderedList)?.markerStartNumber ?: 1
     val markerStyle = SimpleTheme.typography.bodyLarge
-        .copy(lineHeight = 24.sp)
+        .copy(lineHeight = 24.sp, textDirection = TextDirection.Ltr)
         .documentTextZoomed(textZoom)
     val markerWidth = LIST_MARKER_WIDTH * textZoom
     val markerGap = LIST_MARKER_GAP * textZoom
@@ -199,51 +218,55 @@ private fun MarkdownList(
     Column(modifier = Modifier.padding(vertical = LIST_VERTICAL_PADDING * textZoom)) {
         node.children().filterIsInstance<ListItem>().forEachIndexed { index, item ->
             val task = item.children().filterIsInstance<TaskListItemMarker>().firstOrNull()
-            Row(
-                modifier = Modifier.padding(vertical = LIST_ITEM_VERTICAL_PADDING * textZoom),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(markerWidth)
-                        .height(markerLineHeight),
-                    contentAlignment = Alignment.CenterEnd,
+            MarkdownDirection(item) {
+                Row(
+                    modifier = Modifier.padding(vertical = LIST_ITEM_VERTICAL_PADDING * textZoom),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    if (task != null) {
-                        Icon(
-                            imageVector = if (task.isChecked) {
-                                Icons.Filled.CheckBox
-                            } else {
-                                Icons.Filled.CheckBoxOutlineBlank
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(markerIconSize),
-                            tint = SimpleTheme.colorScheme.primary,
-                        )
-                    } else {
-                        Text(
-                            text = if (node is OrderedList) "${start + index}." else "•",
-                            style = markerStyle,
-                            color = SimpleTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Visible,
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .padding(start = markerGap)
-                        .weight(1f),
-                ) {
-                    item.children()
-                        .filterNot { it is TaskListItemMarker }
-                        .forEach { child ->
-                            if (child is Paragraph) {
-                                MarkdownParagraph(child, textZoom, inList = true)
-                            } else {
-                                MarkdownBlock(child, textZoom)
+                    Box(
+                        modifier = Modifier
+                            .widthIn(min = markerWidth)
+                            .height(markerLineHeight),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) {
+                        if (task != null) {
+                            Icon(
+                                imageVector = if (task.isChecked) {
+                                    Icons.Filled.CheckBox
+                                } else {
+                                    Icons.Filled.CheckBoxOutlineBlank
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(markerIconSize),
+                                tint = SimpleTheme.colorScheme.primary,
+                            )
+                        } else {
+                            DisableSelection {
+                                Text(
+                                    text = if (node is OrderedList) "${start + index}." else "•",
+                                    style = markerStyle,
+                                    color = SimpleTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
                             }
                         }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .padding(start = markerGap)
+                            .weight(1f),
+                    ) {
+                        item.children()
+                            .filterNot { it is TaskListItemMarker }
+                            .forEach { child ->
+                                if (child is Paragraph) {
+                                    MarkdownParagraph(child, textZoom, inList = true)
+                                } else {
+                                    MarkdownBlock(child, textZoom)
+                                }
+                            }
+                    }
                 }
             }
         }
@@ -251,23 +274,28 @@ private fun MarkdownList(
 }
 
 @Composable
+private fun MarkdownDirection(node: Node, content: @Composable () -> Unit) {
+    val fallback = LocalLayoutDirection.current
+    val direction = remember(node, fallback) { node.readingDirection(fallback) }
+    CompositionLocalProvider(LocalLayoutDirection provides direction, content = content)
+}
+
+@Composable
 private fun MarkdownQuote(
     node: BlockQuote,
     textZoom: Float,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .padding(vertical = 6.dp),
-    ) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 6.dp)) {
         Box(
             modifier = Modifier
-                .fillMaxHeight()
+                .matchParentSize()
+                .wrapContentWidth(Alignment.Start)
                 .width(3.dp)
                 .background(SimpleTheme.colorScheme.outline),
         )
-        Column(modifier = Modifier.padding(start = 12.dp, end = 4.dp)) {
+        Column(modifier = Modifier.padding(start = 15.dp, end = 4.dp)) {
             node.children().forEach { child -> MarkdownBlock(child, textZoom) }
         }
     }
@@ -285,7 +313,7 @@ private fun MarkdownCode(
             .fillMaxWidth()
             .padding(vertical = 8.dp),
     ) {
-        Box(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
                 text = code.trimEnd(),
                 style = TextStyle(
@@ -294,7 +322,9 @@ private fun MarkdownCode(
                     lineHeight = 20.sp,
                 ).documentTextZoomed(textZoom),
                 softWrap = false,
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(12.dp),
             )
         }
     }
@@ -346,6 +376,7 @@ private fun MarkdownTable(
                                 Text(
                                     text = cell.inlineContent(),
                                     style = SimpleTheme.typography.bodyMedium.documentTextZoomed(textZoom).copy(
+                                        textDirection = TextDirection.Content,
                                         fontWeight = if (cell.isHeader) FontWeight.SemiBold else FontWeight.Normal,
                                     ),
                                     color = SimpleTheme.colorScheme.onSurface,
@@ -369,6 +400,7 @@ private fun TextStyle.documentTextZoomed(zoom: Float): TextStyle {
 
 private const val CONTAINER_TINT_ALPHA = 0.06f
 private const val TABLE_HEADER_TINT_ALPHA = 0.1f
+
 private data class PendingScrollPosition(
     val fraction: Float,
     val maxValue: Int,

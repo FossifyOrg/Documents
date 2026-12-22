@@ -3,6 +3,7 @@
 package org.fossify.documents.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +45,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
@@ -52,10 +55,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import org.fossify.commons.compose.lists.SimpleScaffold
 import org.fossify.commons.compose.lists.simpleTopAppBarColors
 import org.fossify.commons.compose.lists.topAppBarInsets
@@ -115,12 +120,6 @@ internal fun TextDocumentScreen(
         searchQuery = ""
         currentSearchIndex = 0
     }
-    val openSearch = {
-        if (uiState.previewEnabled) {
-            onPreviewChange(false)
-        }
-        searchActive = true
-    }
     val goToPreviousMatch = {
         if (searchMatches.isNotEmpty()) {
             currentSearchIndex = (normalizedSearchIndex - 1).mod(searchMatches.size)
@@ -152,7 +151,7 @@ internal fun TextDocumentScreen(
                 searchQuery = searchQuery,
                 searchMatchCount = searchMatches.size,
                 currentSearchMatchNumber = if (searchMatches.isEmpty()) 0 else normalizedSearchIndex + 1,
-                onSearch = openSearch,
+                onSearch = { searchActive = true },
                 onSearchQueryChange = {
                     searchQuery = it
                     currentSearchIndex = 0
@@ -175,6 +174,7 @@ internal fun TextDocumentScreen(
             editorState = editorState,
             onOpenForEditing = onOpenForEditing,
             onPreviewChange = onPreviewChange,
+            searchActive = searchActive,
             searchMatches = searchMatches,
             currentSearchIndex = normalizedSearchIndex,
             textZoom = textZoom,
@@ -304,6 +304,7 @@ private fun TextDocumentContent(
     editorState: TextFieldState,
     onOpenForEditing: () -> Unit,
     onPreviewChange: (Boolean) -> Unit,
+    searchActive: Boolean,
     searchMatches: List<TextRange>,
     currentSearchIndex: Int,
     textZoom: Float,
@@ -324,6 +325,7 @@ private fun TextDocumentContent(
                 editorState = editorState,
                 onOpenForEditing = onOpenForEditing,
                 onPreviewChange = onPreviewChange,
+                searchActive = searchActive,
                 searchMatches = searchMatches,
                 currentSearchIndex = currentSearchIndex,
                 textZoom = textZoom,
@@ -339,16 +341,26 @@ private fun ColumnScope.LoadedTextDocumentContent(
     editorState: TextFieldState,
     onOpenForEditing: () -> Unit,
     onPreviewChange: (Boolean) -> Unit,
+    searchActive: Boolean,
     searchMatches: List<TextRange>,
     currentSearchIndex: Int,
     textZoom: Float,
     onTextZoomChange: (Float) -> Unit,
 ) {
-    if (uiState.isMarkdown) {
-        MarkdownModeRow(
-            previewEnabled = uiState.previewEnabled,
-            onPreviewChange = onPreviewChange,
-        )
+    val editableMarkdown = uiState.isMarkdown && !uiState.isReadOnly
+    val showPreview = uiState.isMarkdown && uiState.previewEnabled && !searchActive
+    var editorFocused by remember(showPreview) { mutableStateOf(false) }
+    val scrollState = key(showPreview) { rememberScrollState() }
+    var previousScroll by remember { mutableStateOf(scrollState) }
+    LaunchedEffect(scrollState) {
+        if (previousScroll === scrollState) return@LaunchedEffect
+        val fraction = previousScroll.value.toFloat() / previousScroll.maxValue.coerceAtLeast(1)
+        previousScroll = scrollState
+        val maxScroll = snapshotFlow { scrollState.maxValue }.first { it != Int.MAX_VALUE }
+        scrollState.scrollTo((fraction * maxScroll).roundToInt())
+    }
+    if (editableMarkdown && !searchActive) {
+        MarkdownModeRow(previewEnabled = showPreview, onPreviewChange = onPreviewChange)
     }
 
     TextDocumentNotices(uiState, onOpenForEditing)
@@ -358,24 +370,28 @@ private fun ColumnScope.LoadedTextDocumentContent(
             .fillMaxWidth()
             .weight(1f)
     ) {
-        if (uiState.previewEnabled && uiState.isMarkdown) {
+        if (showPreview) {
             MarkdownPreview(
                 markdown = uiState.text,
+                scrollState = scrollState,
                 textZoom = textZoom,
                 onTextZoomChange = onTextZoomChange,
             )
         } else {
             TextEditor(
                 state = editorState,
+                scrollState = scrollState,
+                followCursor = editorFocused || searchMatches.isNotEmpty(),
                 readOnly = uiState.isReadOnly,
                 searchMatches = searchMatches,
                 currentSearchIndex = currentSearchIndex,
                 textZoom = textZoom,
                 onTextZoomChange = onTextZoomChange,
+                modifier = Modifier.onFocusChanged { editorFocused = it.isFocused },
             )
         }
     }
-    val showFormattingToolbar = uiState.isMarkdown && !uiState.previewEnabled && !uiState.isReadOnly
+    val showFormattingToolbar = editableMarkdown && !showPreview && !searchActive && editorFocused
     EditorStatusBar(
         uiState = uiState,
         modifier = if (showFormattingToolbar) Modifier else Modifier.navigationBarsPadding(),
@@ -430,17 +446,19 @@ private fun MarkdownModeRow(
 @Composable
 private fun TextEditor(
     state: TextFieldState,
+    scrollState: ScrollState,
+    followCursor: Boolean,
     readOnly: Boolean,
     searchMatches: List<TextRange>,
     currentSearchIndex: Int,
     textZoom: Float,
     onTextZoomChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(state, readOnly) {
         if (!readOnly && state.text.isEmpty()) focusRequester.requestFocus()
     }
-    val scrollState = rememberScrollState()
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     var viewportHeight by remember { mutableIntStateOf(0) }
     var zoomGestureActive by remember { mutableStateOf(false) }
@@ -448,8 +466,9 @@ private fun TextEditor(
     val searchTransformation = rememberSearchHighlighting(searchMatches, currentSearchIndex)
     val maxScroll = scrollState.maxValue
 
-    LaunchedEffect(state.selection, viewportHeight, textLayoutResult, maxScroll, cursorMargin, zoomGestureActive) {
-        if (zoomGestureActive) {
+    val keepCursorVisible = followCursor && !zoomGestureActive
+    LaunchedEffect(state.selection, viewportHeight, textLayoutResult, maxScroll, cursorMargin, keepCursorVisible) {
+        if (!keepCursorVisible) {
             return@LaunchedEffect
         }
         val layout = textLayoutResult ?: return@LaunchedEffect
@@ -474,7 +493,7 @@ private fun TextEditor(
     BasicTextField(
         state = state,
         readOnly = readOnly,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .focusRequester(focusRequester)
             .documentTextZoomGesture(
@@ -488,6 +507,7 @@ private fun TextEditor(
             color = SimpleTheme.colorScheme.onSurface,
             fontSize = SimpleTheme.typography.bodyLarge.fontSize * textZoom,
             lineHeight = 24.sp * textZoom,
+            textDirection = TextDirection.Content,
         ),
         cursorBrush = SolidColor(SimpleTheme.colorScheme.primary),
         outputTransformation = searchTransformation,

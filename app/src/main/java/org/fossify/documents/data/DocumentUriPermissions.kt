@@ -72,11 +72,7 @@ internal class DocumentUriPermissions(
             Process.myUid(),
             Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
         ) == PackageManager.PERMISSION_GRANTED
-        if (!hasWritePermission) {
-            return false
-        }
-
-        return queryDocumentSupportsWrite(uri) ?: true
+        return hasWritePermission && queryDocumentSupportsWrite(uri) ?: true
     }
 
     private fun queryDocumentSupportsWrite(uri: Uri): Boolean? {
